@@ -81,3 +81,17 @@ test('a failed edit does not affect later parses of the same document', () => {
   assert.equal(parser.parse(valid.slice(0, -1)), undefined);
   assert.deepEqual(outline(valid), ['svg', '  g#恢复']);
 });
+
+test('rejects extra roots and stray text while allowing surrounding markup', () => {
+  for (const text of ['<svg/><svg/>', '<svg></svg><!-- gap --><g/>', 'oops<svg/>', '<svg/>oops',
+    '<![CDATA[bad]]><svg/>', 'plain text']) {
+    assert.equal(parser.parse(text), undefined, text);
+  }
+  assert.deepEqual(outline(' \n<!-- before --><svg>text<g/>tail</svg><?done?>\r\n'), ['svg', '  g']);
+});
+
+test('attribute names must be unique within each element and are case-sensitive', () => {
+  assert.equal(parser.parse('<svg id="a" id="b"/>'), undefined);
+  assert.equal(parser.parse('<svg><rect x="1" x="2"/></svg>'), undefined);
+  assert.deepEqual(outline('<svg id="a" ID="b"><g id="c"/></svg>'), ['svg#a', '  g#c']);
+});
