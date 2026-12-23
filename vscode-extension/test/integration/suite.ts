@@ -47,6 +47,12 @@ export async function run(): Promise<void> {
   evidence.push('broken.svg: outline empty');
 
   const decorations = new SvgFileDecorationProvider();
+  for (const name of ['upper.SVG', 'mixed.SvG']) {
+    const doc = await vscode.workspace.openTextDocument(file(name));
+    assert.equal((await decorations.provideFileDecoration(doc.uri))?.badge, '[]', name);
+    assert.deepEqual(tree(await symbolsOf(doc.uri)), ['svg', '  circle#dot'], name);
+    evidence.push(`${name}: badge and outline present`);
+  }
   for (const [name, expected] of [['example.svg', '[]'], ['broken.svg', '[]'], ['notes.txt', undefined], ['folder.svg', undefined]] as const) {
     const decoration = await decorations.provideFileDecoration(file(name));
     assert.equal(decoration?.badge, expected, name);
