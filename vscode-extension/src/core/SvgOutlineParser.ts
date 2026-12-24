@@ -4,7 +4,7 @@ type OpenElement = { tag: string; id?: string; start: number; nameStart: number;
 
 /**
  * Tolerant-by-refusal XML element scanner for the outline: it keeps source offsets for every element
- * and returns `undefined` (no outline) for any text that is not well-formed — unclosed or mismatched
+ * and returns `undefined` (no outline) for structural errors — unclosed or mismatched
  * tags, unterminated comments/strings, attributes without quoted values. It never throws, so an
  * extension using it cannot crash while the user is typing. Not an SVG validator: every element
  * (path, defs, use, ...) is reported, whatever its name.
@@ -21,9 +21,16 @@ export class SvgOutlineParser {
     const roots: SvgElementNode[] = [];
     const stack: OpenElement[] = [];
     let index = 0;
-    while ((index = text.indexOf('<', index)) >= 0) {
+    for (;;) {
+      const next = text.indexOf('<', index);
+      if (!stack.length && text.slice(index, next < 0 ? text.length : next).trim()) return undefined;
+      if (next < 0) break;
+      index = next;
       if (text.startsWith('<!--', index)) index = this.after(text, '-->', index + 4);
-      else if (text.startsWith('<![CDATA[', index)) index = this.after(text, ']]>', index + 9);
+      else if (text.startsWith('<![CDATA[', index)) {
+        if (!stack.length) return undefined;
+        index = this.after(text, ']]>', index + 9);
+      }
       else if (text.startsWith('<?', index)) index = this.after(text, '?>', index + 2);
       else if (text.startsWith('<!', index)) index = this.declaration(text, index + 2);
       else if (text.startsWith('</', index)) {
@@ -35,6 +42,7 @@ export class SvgOutlineParser {
         index = close + 1;
         this.attach({ ...open, end: index }, stack, roots);
       } else {
+        if (!stack.length && roots.length) return undefined;
         const nameStart = index + 1;
         const tag = this.match(SvgOutlineParser.namePattern, text, nameStart);
         if (!tag) return undefined;
@@ -49,6 +57,7 @@ export class SvgOutlineParser {
 
   /** Reads attributes up to (not including) `>` or `/>`, recording `id`. Returns that offset. */
   private attributes(text: string, element: OpenElement): number {
+    const names = new Set<string>();
     let index = element.nameEnd;
     for (;;) {
       const next = this.skipSpace(text, index);
@@ -56,6 +65,8 @@ export class SvgOutlineParser {
       if (next === index) throw new Error('attribute must be preceded by whitespace');
       const name = this.match(SvgOutlineParser.namePattern, text, next);
       if (!name) throw new Error('attribute name expected');
+      if (names.has(name)) throw new Error('duplicate attribute');
+      names.add(name);
       const equals = this.skipSpace(text, next + name.length);
       if (text[equals] !== '=') throw new Error('= expected');
       const quoteAt = this.skipSpace(text, equals + 1);

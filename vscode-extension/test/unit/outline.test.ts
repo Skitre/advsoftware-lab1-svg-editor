@@ -63,3 +63,35 @@ test('only regular files named *.svg (any case) get the badge', () => {
   assert.deepEqual([['a.svg', true], ['A.SVG', true], ['folder.svg', false], ['notes.txt', true], ['svg', true], ['a.svg.txt', true]]
     .map(([path, isFile]) => filter.isSvgFile(path as string, isFile as boolean)), [true, true, false, false, false, false]);
 });
+
+test('UTF-16 offsets preserve the exact element and qualified name after emoji and CRLF', () => {
+  const prefix = '<svg xmlns:s="http://www.w3.org/2000/svg">\r\n  <text>流程🚀</text>';
+  const element = '<s:rect id="节点"/>';
+  const text = prefix + element + '\r\n</svg>';
+  const rect = parser.parse(text)![0]!.children[1]!;
+  assert.equal(rect.start, prefix.length);
+  assert.equal(text.slice(rect.start, rect.end), element);
+  assert.equal(text.slice(rect.nameStart, rect.nameEnd), 's:rect');
+  assert.equal(rect.id, '节点');
+});
+
+test('a failed edit does not affect later parses of the same document', () => {
+  const valid = '<svg><g id="恢复"/></svg>';
+  assert.deepEqual(outline(valid), ['svg', '  g#恢复']);
+  assert.equal(parser.parse(valid.slice(0, -1)), undefined);
+  assert.deepEqual(outline(valid), ['svg', '  g#恢复']);
+});
+
+test('rejects extra roots and stray text while allowing surrounding markup', () => {
+  for (const text of ['<svg/><svg/>', '<svg></svg><!-- gap --><g/>', 'oops<svg/>', '<svg/>oops',
+    '<![CDATA[bad]]><svg/>', 'plain text']) {
+    assert.equal(parser.parse(text), undefined, text);
+  }
+  assert.deepEqual(outline(' \n<!-- before --><svg>text<g/>tail</svg><?done?>\r\n'), ['svg', '  g']);
+});
+
+test('attribute names must be unique within each element and are case-sensitive', () => {
+  assert.equal(parser.parse('<svg id="a" id="b"/>'), undefined);
+  assert.equal(parser.parse('<svg><rect x="1" x="2"/></svg>'), undefined);
+  assert.deepEqual(outline('<svg id="a" ID="b"><g id="c"/></svg>'), ['svg#a', '  g#c']);
+});

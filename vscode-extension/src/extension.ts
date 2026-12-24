@@ -6,7 +6,7 @@ import { SvgFileDecorationProvider } from './vscode/SvgFileDecorationProvider';
 export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     vscode.window.registerFileDecorationProvider(new SvgFileDecorationProvider()),
-    vscode.languages.registerDocumentSymbolProvider([{ pattern: '**/*.svg' }, { language: 'svg' }], new SvgDocumentSymbolProvider()),
+    vscode.languages.registerDocumentSymbolProvider([{ pattern: '**/*.[sS][vV][gG]' }, { language: 'svg' }], new SvgDocumentSymbolProvider()),
   );
 }
 
