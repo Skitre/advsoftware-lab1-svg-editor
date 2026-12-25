@@ -7,8 +7,8 @@ import { Contributions } from './Contributions.js';
 type Staged = { readonly category: ExtensionCategory; readonly item: unknown };
 
 /**
- * PluginContext handed to `activate`. Registrations are validated immediately but only staged;
- * `commit` applies all of them, so a rejected plugin leaves no registration behind.
+ * 每次 activate 都使用独立的暂存区。stage 立即检查接口，把通过检查的对象留到 commit。
+ * 会话观察者也要等到提交时才订阅，避免安装失败的插件继续收到通知。
  */
 export class StagingContext implements PluginContext {
   private readonly staged: Staged[] = [];
@@ -29,7 +29,7 @@ export class StagingContext implements PluginContext {
     this.observers.push(observer);
   }
 
-  /** `<category>/<key>` for every staged registration already taken by the kernel or by this plugin. */
+  /** occupied 查已安装的插件，seen 查本次激活内的重复项。不同扩展类别允许使用同名键。 */
   duplicates(): readonly string[] {
     const seen = new Set<string>();
     const duplicates: string[] = [];
@@ -54,7 +54,7 @@ export class StagingContext implements PluginContext {
     for (const observer of this.observers) session.observe(observer);
   }
 
-  /** Called on success and on rejection: later register calls from a retained context fail. */
+  /** 成功或失败都会关闭上下文，防止插件保留引用后绕过本次校验继续注册。 */
   close(): void { this.closed = true; }
 
   private stage(category: ExtensionCategory, item: unknown): void {

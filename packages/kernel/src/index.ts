@@ -1,4 +1,4 @@
-// Public kernel API for plugins: domain abstractions and extension point interfaces only.
+// 插件从 @svgframe/kernel 引入领域对象和扩展接口，通过上下文使用宿主提供的服务。
 export { Shape } from './domain/Shape.js';
 export { GeometryShape } from './domain/GeometryShape.js';
 export { Group } from './domain/Group.js';

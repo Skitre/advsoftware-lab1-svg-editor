@@ -1,4 +1,4 @@
-// Composition root: the only file that names concrete plugins.
+// CLI 的装配入口。具体插件包集中在这里引入，内核只通过扩展点调用它们。
 import builtinCommands from '@svgframe/plugin-builtin-commands';
 import builtinCommandsPackage from '@svgframe/plugin-builtin-commands/package.json' with { type: 'json' };
 import builtinShapes from '@svgframe/plugin-builtin-shapes';
@@ -19,13 +19,13 @@ import { StreamDiagnostics } from './host/StreamDiagnostics.js';
 const diagnostics = new StreamDiagnostics(process.stderr);
 const app = new EditorApplication(diagnostics);
 
-// Phase 1 capabilities are always assembled in code, so the editor starts without any optional plugin.
+// 两种启动方式都先装内置插件。即使配置列表为空，仍能创建基础图形并编辑文档。
 const builtins: readonly PluginSource[] = [
   { module: '@svgframe/plugin-builtin-shapes', plugin: builtinShapes, packageJson: builtinShapesPackage },
   { module: '@svgframe/plugin-builtin-commands', plugin: builtinCommands, packageJson: builtinCommandsPackage },
 ];
 
-// Method A (no --config): optional plugins assembled in code, type-checked, installed in this order.
+// 方式 A 按数组顺序激活可选插件。方式 B 用配置列表替换这个数组，两者共用安装器。
 const codeAssembled: readonly PluginSource[] = [
   { module: '@svgframe/plugin-command-stats', plugin: commandStats, packageJson: commandStatsPackage },
   { module: '@svgframe/plugin-command-dir', plugin: commandDir, packageJson: commandDirPackage },
@@ -39,7 +39,7 @@ catch (error) { diagnostics.error(error instanceof Error ? error.message : Strin
 
 for (const source of builtins) await app.installer.install(source);
 if (options.configPath === undefined) for (const source of codeAssembled) await app.installer.install(source);
-else await app.loader.load(options.configPath); // Method B: plugins.config.json decides.
+else await app.loader.load(options.configPath);
 
 if (options.listPlugins) {
   for (const name of app.installer.installed()) process.stdout.write(`${name}\n`);

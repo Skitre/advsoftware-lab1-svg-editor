@@ -8,10 +8,8 @@ import type { PluginEntry } from './PluginConfig.js';
 import type { PluginInstaller } from './PluginInstaller.js';
 
 /**
- * Method B: installs the plugins listed in a config file, in order, from string module names.
- * It knows no concrete plugin. Relative module paths resolve against the config file's directory;
- * package names use Node's resolution from that directory. Every failure is reported and loading
- * continues with the next entry.
+ * 方式 B 按配置顺序加载启用的条目。相对路径和包名都从配置文件所在目录解析，
+ * 因此从其他目录启动 CLI 也能找到配置旁的插件。单个条目失败时继续处理下一项。
  */
 export class PluginLoader {
   constructor(private readonly installer: PluginInstaller, private readonly diagnostics: Diagnostics) {}
@@ -29,6 +27,7 @@ export class PluginLoader {
     const require = createRequire(join(base, 'plugins.config.json'));
     const isPath = entry.module.startsWith('.') || isAbsolute(entry.module);
     const specifier = isPath ? resolve(base, entry.module) : entry.module;
+    // 先定位入口再执行模块，区分“找不到插件”和“插件内部的依赖加载失败”。
     let file: string;
     try { file = require.resolve(specifier); }
     catch (error) {

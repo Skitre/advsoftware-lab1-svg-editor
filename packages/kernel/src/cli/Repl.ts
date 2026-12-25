@@ -11,6 +11,7 @@ export class Repl {
     output.write("svg-editor 0.1 — type 'help' for commands\n");
     let successful = true;
     if (interactive) { lines.setPrompt('svg> '); lines.prompt(); }
+    // 交互输入和脚本回放共用这条路径。单行出错后继续读，最终把失败状态交给启动入口。
     for await (const line of lines) {
       try {
         for (const result of this.commands.execute(this.lexer.tokenize(line))) output.write(`${result}\n`);

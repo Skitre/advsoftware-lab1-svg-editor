@@ -19,9 +19,8 @@ export interface CommandContext {
 }
 
 /**
- * Extension point: one CLI command. Kernel caller: CommandDispatcher.execute.
- * A command that changes the document must go through `session.edit` so it is undoable;
- * a failing command throws and must leave the session unchanged.
+ * 每条命令由 CommandDispatcher 调用。查询可以直接读取快照，可撤销的编辑要交给
+ * session.edit，让会话统一管理历史。命令失败时抛出异常，保持会话状态不变。
  */
 export interface Command {
   /** Registration name and the first word of the input line. */
