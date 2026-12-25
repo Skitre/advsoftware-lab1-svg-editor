@@ -1,16 +1,17 @@
+// 文件作用：这是 TypeScript 编译配置文件，负责把 src 和 test 下的源码编译成 VS Code 扩展宿主可加载的 CommonJS 产物，并输出 sourceMap 供调试使用。
 {
   "compilerOptions": {
-    "target": "ES2022",
-    "module": "commonjs",
-    "lib": ["ES2022"],
-    "outDir": "out",
-    "rootDir": ".",
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "noUnusedLocals": true,
-    "sourceMap": true,
-    "skipLibCheck": true,
-    "esModuleInterop": true
+    "target": "ES2022",                // 编译输出 ES2022 语法，匹配现代 Node 运行环境
+    "module": "commonjs",              // 输出 CommonJS 模块，供 VS Code 扩展宿主加载
+    "lib": ["ES2022"],                 // 启用 ES2022 标准库类型声明
+    "outDir": "out",                   // 编译产物统一输出到 out 目录
+    "rootDir": ".",                    // 保持 src 与 test 原有目录层级
+    "strict": true,                    // 开启严格类型检查
+    "noUncheckedIndexedAccess": true,  // 下标访问默认包含 undefined，强化空值类型校验
+    "noUnusedLocals": true,            // 检查并标记未使用的局部变量
+    "sourceMap": true,                 // 生成源码映射文件，便于按 F5 在 TypeScript 源码上直接调试
+    "skipLibCheck": true,              // 跳过第三方声明文件校验以加快编译速度
+    "esModuleInterop": true            // 启用 CommonJS 与默认导入语法的互操作
   },
-  "include": ["src/**/*.ts", "test/**/*.ts"]
+  "include": ["src/**/*.ts", "test/**/*.ts"] // 将全部源码与测试纳入编译范围
 }
