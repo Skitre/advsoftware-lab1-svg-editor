@@ -2,7 +2,7 @@ import { Group } from './Group.js';
 import { Numbers } from './Numbers.js';
 import type { Shape } from './Shape.js';
 
-/** Aggregate root: identity uniqueness, ownership, ordering, and cycle checks. */
+/** 文档统一维护整棵树的 id 唯一性、父子关系和绘制顺序，阻止容器移入自己的后代。 */
 export class SvgDocument {
   private root = new Group('__canvas__');
   private canvasWidth: number;
@@ -86,6 +86,7 @@ export class SvgDocument {
 
   create(shape: Shape, containerId?: string): void {
     const target = containerId === undefined ? this.root : this.container(containerId);
+    // 新图形可能自带一整棵子树。插入前既要排除与文档已有 id 的冲突，也要检查子树内部重名。
     const pending = [shape];
     const ids = new Set<string>();
     while (pending.length) {
@@ -157,7 +158,7 @@ export class SvgDocument {
     parent.insert(shape, front ? parent.children.length : 0);
   }
 
-  /** Composite shapes protect their required parts from delete/group/addto. */
+  /** delete、group 和 addto 都会让节点离开原父级，先由父级判断它是否为必需部件。 */
   private assertDetachable(shape: Shape): void {
     if (this.parentOf(shape.id).ownsPart(shape)) throw new Error(`cannot detach part of composite shape: ${shape.id}`);
   }

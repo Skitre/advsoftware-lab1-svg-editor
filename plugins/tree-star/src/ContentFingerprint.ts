@@ -1,9 +1,8 @@
 import type { Shape, SvgDocument } from '@svgframe/kernel';
 
 /**
- * Content identity used for dirty tracking. A shape's fingerprint covers its own state only — type,
- * tag, attributes, text, and the ids of its direct children in order — so editing a child does not
- * change its container's fingerprint, while adding, removing or reordering children does.
+ * 节点指纹记录自身内容和直属子节点的有序 id 列表。改子节点颜色不会改变父节点指纹，
+ * 增删或重排直属子节点则会。根行另用整份文档的指纹，能反映任意深度的改动。
  */
 export class ContentFingerprint {
   static ofShape(shape: Shape): string {

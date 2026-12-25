@@ -28,7 +28,7 @@ export class SvgCodec {
       if (!['width', 'height', 'viewBox', 'version'].includes(name)) document.importCanvasAttribute(name, value);
     }
 
-    // Reserve explicit IDs across the entire file before assigning any generated ones.
+    // 先预留整份文件里显式给出的 id，避免为前面的匿名图形取名时占用后面的 id。
     const rootId = root.getAttribute('id');
     const reserved = new Set<string>(rootId ? [rootId] : []);
     const elements = Array.from(root.getElementsByTagName('*'));
@@ -72,6 +72,7 @@ export class SvgCodec {
     const provider = this.shapes.providerFor(tag, attributes['data-kind']);
     const children = this.elementChildren(element, provider.content === 'text');
     if (children.length && provider.content !== 'shapes') throw new Error(`invalid SVG: ${provider.type}#${id} cannot contain elements`);
+    // 先递归还原子节点，再把它们交给父节点的提供者，以便检查复合图形需要的部件。
     const shapes = children.map(child => this.readShape(child, reserved, warnings));
     return this.shapes.restore(provider, { tag, id, attributes, text: element.textContent ?? '' }, shapes,
       { warn: message => warnings.push(`warning: ${message}`) });

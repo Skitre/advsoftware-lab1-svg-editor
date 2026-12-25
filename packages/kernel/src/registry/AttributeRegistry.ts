@@ -3,7 +3,7 @@ import type { SvgDocument } from '../domain/SvgDocument.js';
 import type { AttributeHandler, AttributeService } from '../extension/AttributeHandler.js';
 import { Registry } from './Registry.js';
 
-/** AttributeHandler registry and the `set` flow of phase_cli_2 §3.2. */
+/** set 在编辑草稿上执行。若没有处理器匹配，则由图形自身的属性规则处理。 */
 export class AttributeRegistry extends Registry<AttributeHandler> implements AttributeService {
   constructor() { super('attributes'); }
 
@@ -21,12 +21,13 @@ export class AttributeRegistry extends Registry<AttributeHandler> implements Att
     const fallback = `${shape.label} updated: ${attribute}=${JSON.stringify(value)}`;
     const handler = this.resolve(shape, attribute);
     if (!handler) { shape.set(attribute, value); return fallback; }
+    // 处理器抛错就让本次编辑失败。下面的 fallback 只补充成功提示，不能再写一次属性。
     const message = handler.apply(shape, attribute, value, document);
     if (message !== undefined && typeof message !== 'string') this.violation(`${handler.name}: apply() must return a string or nothing`);
     return message || fallback;
   }
 
-  /** Highest priority wins; equal top priorities are rejected instead of silently overriding. */
+  /** 默认优先级为 0。最高分并列时报错，避免插件加载顺序决定同一条 set 的含义。 */
   resolve(shape: Shape, attribute: string): AttributeHandler | undefined {
     const matches = this.values().filter(handler => this.matches(handler, shape, attribute));
     if (matches.length <= 1) return matches[0];

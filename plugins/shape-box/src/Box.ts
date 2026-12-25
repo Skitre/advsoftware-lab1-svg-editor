@@ -2,9 +2,8 @@ import { Group } from '@svgframe/kernel';
 import type { Shape } from '@svgframe/kernel';
 
 /**
- * Composite shape `box`: a `<g data-kind="box">` that owns a frame `<id>-rect` and a title `<id>-label`.
- * It behaves as a container (move, delete, group, nesting) but cannot be ungrouped, and its two parts
- * cannot be deleted or moved out by ordinary commands, so a Box never exists without them.
+ * Box 在 SVG 中保存为 `<g data-kind="box">`，在编辑器中保留 box 类型。
+ * 它可以整体移动或删除。dissolvable 阻止拆组，ownsPart 保护矩形和标题不被单独移出。
  */
 export class Box extends Group {
   static frameId(id: string): string { return `${id}-rect`; }
@@ -25,6 +24,7 @@ export class Box extends Group {
     return { ...super.attributes(), 'data-kind': 'box' };
   }
 
+  // 撤销和重做都会克隆文档。若沿用普通组的克隆实现，恢复后会丢失 box 的属性规则和部件保护。
   override clone(): Box {
     const copy = new Box(this.id);
     this.copyPresentationTo(copy);

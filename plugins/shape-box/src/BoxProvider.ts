@@ -3,9 +3,8 @@ import type { Shape, ShapeCatalog, ShapeProvider, ShapeRestoreContext, SvgElemen
 import { Box } from './Box.js';
 
 /**
- * ShapeProvider for `box`. Parts are built through the kernel's shape catalog by type name
- * (`rect`, `text`), so this plugin depends on those types being registered, not on their code.
- * Template: the frame at (x, y, w, h) with the default fill; the title at (x + 20, y + h/2 + 5).
+ * 通过图形目录按名称创建 rect 和 text，无需导入另一个插件的实现类。
+ * 先插入底色矩形，再插入标题，确保 SVG 按此顺序绘制时文字在上层。
  */
 export class BoxProvider implements ShapeProvider {
   readonly type = 'box';
@@ -26,9 +25,8 @@ export class BoxProvider implements ShapeProvider {
   }
 
   /**
-   * Read-back decision (ADR): a `<g data-kind="box">` whose frame or title is missing or has the wrong
-   * type is read as a plain group with a warning, never as an incomplete Box. Duplicate ids are
-   * rejected for the whole file by the kernel before this runs.
+   * 读回时按派生 id 和类型检查两个直属部件。缺失或类型错误时给出警告，
+   * 按普通组保留原属性和子节点，避免后续 set 访问不存在的部件。重复 id 已由内核提前检查。
    */
   restore(source: SvgElementSource, children: readonly Shape[], context: ShapeRestoreContext): Shape {
     const problem = this.problem(source.id, children);

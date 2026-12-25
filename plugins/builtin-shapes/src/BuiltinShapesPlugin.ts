@@ -7,7 +7,7 @@ import { Line } from './Line.js';
 import { Rect } from './Rect.js';
 import { Text } from './Text.js';
 
-/** The six Phase 1 shape types, registered through the ShapeProvider extension point. */
+/** 六种基础图形也走插件注册。五种图元共享几何参数解析逻辑，分组由专门的提供者接收子节点。 */
 export class BuiltinShapesPlugin implements Plugin {
   activate(context: PluginContext): void {
     for (const provider of [
