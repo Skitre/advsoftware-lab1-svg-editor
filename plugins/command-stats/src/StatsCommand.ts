@@ -1,7 +1,7 @@
 import type { Command, CommandArguments, CommandContext } from '@svgframe/kernel';
 import { ShapeStatistics } from './ShapeStatistics.js';
 
-/** `stats`: read-only shape statistics of the current document; never enters the undo stack. */
+/** stats 只读文档快照，不进入撤销栈。紧接着执行 undo 仍会撤销上一次编辑。 */
 export class StatsCommand implements Command {
   readonly name = 'stats';
   readonly syntax = 'stats';

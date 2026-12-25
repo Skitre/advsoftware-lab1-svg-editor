@@ -5,7 +5,7 @@ import type { Registry } from './Registry.js';
 import { ShapeRegistry } from './ShapeRegistry.js';
 import type { ExtensionCategory } from '../extension/ExtensionCategory.js';
 
-/** The four kernel registries, one per extension point. */
+/** 安装器按类别统一登记，运行时分别按图形类型、命令名、装饰器顺序和属性匹配规则调用。 */
 export class ExtensionPoints {
   readonly shapes = new ShapeRegistry();
   readonly commands = new CommandRegistry();

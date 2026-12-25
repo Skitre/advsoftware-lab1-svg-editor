@@ -2,10 +2,8 @@ import type { Command, CommandArguments } from '@svgframe/kernel';
 import type { DirectoryEntry, DirectoryReader, EntryKind } from './DirectoryReader.js';
 
 /**
- * `dir`: lists the direct children of the process working directory — Adapter pattern Client.
- * Directories first, then every other entry; each group sorted by name in UTF-16 code unit order
- * (locale independent, so the output is stable). Hidden entries are included, `.` and `..` are not.
- * Never touches the SVG document, its dirty state, the working directory or undo/redo history.
+ * dir 是适配器模式的客户端。通过注入的 DirectoryReader 列出当前目录的直接子项，
+ * 无需打开 SVG。保留隐藏项，排除 . 和 ..，目录优先，组内按 UTF-16 码元顺序排序。
  */
 export class DirCommand implements Command {
   readonly name = 'dir';

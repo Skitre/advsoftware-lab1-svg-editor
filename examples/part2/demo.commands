@@ -1,0 +1,17 @@
+# 一个按钮有几个元素？对比 count 和 stats 的统计口径。
+read examples/part2/start.svg
+tree
+count
+stats
+
+# 修改外层 box 的填充色，观察实际变化的节点。
+set n1 fill #b45309
+tree
+undo
+tree
+
+# 删除整个按钮。count 只读，undo 仍能恢复被删的子树。
+delete n1
+count
+undo
+count

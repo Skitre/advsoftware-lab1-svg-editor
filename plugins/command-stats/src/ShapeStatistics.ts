@@ -1,9 +1,8 @@
 import type { Shape, SvgDocument } from '@svgframe/kernel';
 
 /**
- * Counts a document depth-first in current child order: leaves by shape type (in order of first
- * appearance), containers (any shape with children slots, e.g. g or box) separately; the canvas
- * root is not counted.
+ * 从画布的直接子节点开始深度优先遍历，按首次出现的顺序统计各类叶子，根节点不计入。
+ * 用 container 能力区分容器和叶子，因此空组也算容器，新增复合图形无需修改统计逻辑。
  */
 export class ShapeStatistics {
   private readonly leaves = new Map<string, number>();

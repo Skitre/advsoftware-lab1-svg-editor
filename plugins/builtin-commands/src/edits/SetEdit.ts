@@ -1,6 +1,6 @@
 import { EditCommand } from '@svgframe/kernel';
 import type { AttributeService, SvgDocument } from '@svgframe/kernel';
-/** One `set` = one undo unit, whichever AttributeHandler (or the default whitelist) performs it. */
+/** 一次 set 对应一次撤销，即使处理器把修改转发给复合图形的子节点。 */
 export class SetEdit extends EditCommand {
   constructor(private readonly attributes: AttributeService, private readonly id: string,
     private readonly attribute: string, private readonly value: string) { super(); }

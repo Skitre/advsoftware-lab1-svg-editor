@@ -2,12 +2,9 @@ import type { SessionObserver, SvgDocument, TreeDecorator, TreeLine } from '@svg
 import { ContentFingerprint } from './ContentFingerprint.js';
 
 /**
- * Tree label `*` for unsaved changes. Dirty means "content differs from the last saved state"
- * (the document after the last successful init, read or save), so undoing back to the save point
- * clears the mark. A newly created shape is dirty at once. Containers are not marked for changes
- * inside their children (no ancestor propagation) but are marked when their own attributes or
- * direct membership/order change. The root `svg` line is marked when anything in the document,
- * including the canvas, differs. All state lives in this instance; one instance per activation.
+ * 在 init、read 或 save 成功时记下基准，渲染 tree 时再比较当前内容。
+ * 新节点没有对应的基准，所以会带星号。撤销到基准内容后，星号会自动消失，
+ * 无需记录每次编辑改了哪些节点，也无需为 undo 和 redo 单独维护标记。
  */
 export class ModifiedStar implements TreeDecorator, SessionObserver {
   readonly name = 'modified-star';

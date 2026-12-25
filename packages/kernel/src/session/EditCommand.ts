@@ -1,6 +1,6 @@
 import type { SvgDocument } from '../domain/SvgDocument.js';
 
-/** Command + Memento: a command owns immutable-in-practice before/after copies. */
+/** 命令模式结合备忘录模式。每条编辑保存前后两份快照，重做只恢复结果，无需重新调用插件。 */
 export abstract class EditCommand {
   private before?: SvgDocument;
   private after?: SvgDocument;
@@ -8,7 +8,8 @@ export abstract class EditCommand {
 
   execute(document: SvgDocument): { document: SvgDocument; message: string } {
     const draft = document.clone();
-    const message = this.apply(draft); // Failure leaves the live document and command history intact.
+    // 插件只修改草稿。即使改了一部分后抛错，当前文档和历史记录也不会被替换。
+    const message = this.apply(draft);
     this.before = document.clone();
     this.after = draft.clone();
     this.message = message;

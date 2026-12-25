@@ -19,7 +19,7 @@ export class ShapeRegistry extends Registry<ShapeProvider> implements ShapeCatal
     if (typeof provider.syntax !== 'string') this.violation(`${provider.type}: syntax must be a string`);
   }
 
-  /** A provider also claims its SVG element (plus data-kind), so read-back is unambiguous. */
+  /** create 用类型名查找，read 用 SVG 标签和 data-kind 查找。注册时两种键都要检查冲突。 */
   override keysOf(provider: ShapeProvider): readonly string[] {
     return [provider.type, this.elementKey(provider.element, provider.kind)];
   }
@@ -32,7 +32,7 @@ export class ShapeRegistry extends Registry<ShapeProvider> implements ShapeCatal
     return shape;
   }
 
-  /** Provider for an SVG element: a data-kind specific provider first, else the plain one. */
+  /** 优先匹配专用类型。缺少对应插件时，只要有同标签的通用提供者，仍能读入原有结构。 */
   providerFor(element: string, kind?: string): ShapeProvider {
     const provider = this.values().find(item => kind !== undefined && item.element === element && item.kind === kind)
       ?? this.values().find(item => item.element === element && item.kind === undefined);
@@ -41,6 +41,7 @@ export class ShapeRegistry extends Registry<ShapeProvider> implements ShapeCatal
   }
 
   restore(provider: ShapeProvider, source: SvgElementSource, children: readonly Shape[], context: ShapeRestoreContext): Shape {
+    // 与 create 不同，恢复时允许把部件不完整的复合图形降级为普通组，但必须保留原 id。
     const shape = provider.restore(source, children, context);
     if (!(shape instanceof Shape) || shape.id !== source.id) {
       this.violation(`${provider.type}: restore() must return a shape with id ${source.id}`);

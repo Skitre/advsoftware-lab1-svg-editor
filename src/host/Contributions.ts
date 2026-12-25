@@ -1,7 +1,7 @@
 import { extensionCategories } from '@svgframe/kernel/host';
 import type { ExtensionCategory } from '@svgframe/kernel/host';
 
-/** Registration names per extension category, as declared in `contributes` or actually registered. */
+/** 用同一种结构表示清单声明和实际注册项，逐类收集名称。 */
 export class Contributions {
   private constructor(private readonly names: ReadonlyMap<ExtensionCategory, ReadonlySet<string>>) {}
 
@@ -27,7 +27,7 @@ export class Contributions {
 
   equals(other: Contributions): boolean { return this.format() === other.format(); }
 
-  /** e.g. `shapes=[box] attributes=[box-attributes]`, categories in kernel order, names sorted. */
+  /** 固定类别顺序，再对类内名称排序，让 equals 的比较结果与插件调用注册方法的顺序无关。 */
   format(): string {
     const parts = extensionCategories
       .map(category => [category, [...this.names.get(category)!].sort()] as const)

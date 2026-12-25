@@ -7,6 +7,7 @@ export class History {
   private blocked = true;
 
   execute(command: EditCommand, document: SvgDocument): { document: SvgDocument; message: string } {
+    // 先执行，再入栈。撤销后若新编辑失败，之前可重做的命令仍然有效。
     const result = command.execute(document);
     this.undoStack.push(command);
     this.redoStack = [];
@@ -32,6 +33,7 @@ export class History {
     return result;
   }
 
+  /** 新建、读取、保存和调整画布大小都会清空两栈，阻止撤销跨过这些操作。 */
   barrier(): void {
     this.undoStack = []; this.redoStack = []; this.blocked = true;
   }

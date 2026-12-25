@@ -1,4 +1,4 @@
-// Assembly API for the host side (composition root, plugin installer, loader). Not for plugins.
+// 宿主从 @svgframe/kernel/host 取得注册表、会话和读写器的具体实现，负责将它们组装起来。
 export * from './index.js';
 export { EditorSession } from './session/EditorSession.js';
 export { History } from './session/History.js';

@@ -9,6 +9,7 @@
   },
   "scripts": {
     "cli": "tsx src/main.ts",
+    "demo:part2": "tsx src/main.ts --config examples/part2/plugins.config.json < examples/part2/demo.commands",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test 'test/**/*.test.ts' 'packages/*/test/**/*.test.ts' 'plugins/*/test/**/*.test.ts'",
     "check": "npm run typecheck && npm test"

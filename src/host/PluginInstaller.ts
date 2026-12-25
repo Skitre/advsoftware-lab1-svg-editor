@@ -3,7 +3,7 @@ import type { Diagnostics } from './Diagnostics.js';
 import { PluginManifest } from './PluginManifest.js';
 import { StagingContext } from './StagingContext.js';
 
-/** A plugin ready to install, whether imported in code (method A) or loaded from config (method B). */
+/** 代码导入和配置加载都把插件实例、清单和选项交给同一个安装器。 */
 export type PluginSource = {
   /** Module specifier, used as the plugin name when the package has no name. */
   readonly module: string;
@@ -15,9 +15,8 @@ export type PluginSource = {
 };
 
 /**
- * The single registration and validation path shared by code assembly and config assembly:
- * manifest → activate (staged) → duplicate check → manifest comparison → commit.
- * Any failure is reported and rolls back every staged registration of that plugin.
+ * 先解析清单，再让插件在临时上下文中注册。登记的键不能冲突，实际贡献也要与清单一致。
+ * 两项校验都通过后才写入正式注册表，避免一次激活只装上一半功能。
  */
 export class PluginInstaller {
   private readonly names: string[] = [];
@@ -48,6 +47,7 @@ export class PluginInstaller {
       for (const duplicate of duplicates) this.diagnostics.error(`duplicate registration: ${duplicate}`);
       return false;
     }
+    // 冲突检查覆盖所有查找键，清单只比对各类别下对外声明的名称。
     const registered = context.registered();
     if (!manifest.contributes.equals(registered)) {
       context.close();

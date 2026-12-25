@@ -3,7 +3,7 @@ import type { SvgDocument } from '../domain/SvgDocument.js';
 import type { TreeLine, TreeView } from '../extension/TreeDecorator.js';
 import type { DecoratorRegistry } from '../registry/DecoratorRegistry.js';
 
-/** Renders `tree` and `show`. With no decorators the output equals Phase 1 byte for byte. */
+/** tree 为每行追加插件标签，show 直接展示图形属性。标签只影响输出，不写入 SVG。 */
 export class TreeRenderer implements TreeView {
   constructor(private readonly decorators: DecoratorRegistry) {}
 
@@ -36,7 +36,7 @@ export class TreeRenderer implements TreeView {
     });
   }
 
-  /** Appends every decorator's label in registration order, one space before each. */
+  /** 按注册顺序拼接非空标签，每个标签前加一个空格。没有装饰器时保留原来的树形文本。 */
   private decorate(text: string, line: TreeLine): string {
     let result = text;
     for (const decorator of this.decorators.values()) {

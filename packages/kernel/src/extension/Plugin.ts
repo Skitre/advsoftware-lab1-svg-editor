@@ -6,13 +6,13 @@ import type { ShapeProvider } from './ShapeProvider.js';
 import type { TreeDecorator } from './TreeDecorator.js';
 
 /**
- * What a plugin sees while it activates. Registrations are staged: they take effect only if
- * activation succeeds, names are unique, and they match the plugin's `contributes` manifest.
+ * 插件在 activate 期间通过四个 register 方法声明扩展，宿主校验后统一生效。
+ * observeSession 用于订阅会话事件，无需在 contributes 中额外声明。
  */
 export interface PluginContext {
   /** The `options` object from the plugin configuration (empty when none is given). */
   readonly options: Readonly<Record<string, unknown>>;
-  /** Shape types registered by any plugin, resolved when used (not at activation time). */
+  /** 插件可以保留这份图形目录，在实际创建子图形时再查找提供者。 */
   readonly shapes: ShapeCatalog;
   registerShape(provider: ShapeProvider): void;
   registerCommand(command: Command): void;

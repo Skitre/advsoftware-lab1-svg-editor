@@ -18,6 +18,7 @@ export class EditorSession {
     return () => { const index = this.observers.indexOf(observer); if (index >= 0) this.observers.splice(index, 1); };
   }
 
+  /** 向查询命令提供独立副本，读取统计或渲染树时无需创建历史记录。 */
   snapshot(): SvgDocument { return this.requireDocument().clone(); }
 
   init(width = 800, height = 600): string {
@@ -74,6 +75,10 @@ export class EditorSession {
     return result.message;
   }
 
+  /**
+   * init、read、save 成功后重设比较基准，编辑、撤销、重做和调整画布只通知内容变化。
+   * 每个观察者各拿一份副本。通知发生在状态更新之后，观察者异常会汇总上报，已完成的命令仍生效。
+   */
   private notify(event: 'baseline' | 'changed'): void {
     const failures: string[] = [];
     for (const observer of [...this.observers]) {

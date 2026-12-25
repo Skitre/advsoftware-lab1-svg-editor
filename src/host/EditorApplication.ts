@@ -7,7 +7,7 @@ import type { Diagnostics } from './Diagnostics.js';
 import { PluginInstaller } from './PluginInstaller.js';
 import { PluginLoader } from './PluginLoader.js';
 
-/** Wires the kernel together; which plugins to install is decided by the composition root. */
+/** 每个应用有自己的一组注册表和一个编辑会话，应用之间的插件和撤销历史互不影响。 */
 export class EditorApplication {
   readonly extensions = new ExtensionPoints();
   readonly session: EditorSession;
@@ -17,6 +17,7 @@ export class EditorApplication {
   private readonly lexer = new Lexer();
 
   constructor(diagnostics: Diagnostics, store?: DocumentStore) {
+    // 读 SVG 和执行 create 共享同一个图形注册表，稍后安装的提供者在两条路径上都可用。
     this.session = new EditorSession(store ?? new FileDocumentStore(new SvgCodec(this.extensions.shapes)));
     this.dispatcher = new CommandDispatcher(this.extensions.commands, {
       session: this.session, shapes: this.extensions.shapes, attributes: this.extensions.attributes,
