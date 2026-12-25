@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="vscode-extension-architecture" xmlns="http://www.w3.org/2000/svg" width="1440" height="920" viewBox="0 0 1440 920">
+  <defs id="defs">
+    <style>
+      text { font-family: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      .mono { font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+      .title { font-size: 24px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 13.5px; fill: #475569; }
+      .zone-title { font-size: 15px; font-weight: 700; }
+      .zone-sub { font-size: 11.5px; }
+      .file-name { font-size: 13.5px; font-weight: 700; }
+      .file-desc { font-size: 12px; }
+      .flow-badge { font-size: 13px; font-weight: 700; fill: #ffffff; }
+      .flow-step { font-size: 13px; font-weight: 700; }
+      .flow-desc { font-size: 11.5px; }
+      .edge-label { font-size: 11.5px; font-weight: 600; }
+      .legend-text { font-size: 12px; fill: #334155; }
+    </style>
+
+    <marker id="arrow-dep" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrow-flow1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-flow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-test" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+
+  <!-- 画布纯色背景 -->
+  <rect id="canvas-bg" x="0" y="0" width="1440" height="920" fill="#f8fafc"/>
+
+  <!-- 顶部标题与图例 -->
+  <g id="header">
+    <text x="40" y="46" class="title">svg-badge-outline：模块依赖与双数据流全景图</text>
+    <text x="40" y="68" class="subtitle">四层模块依赖关系 · 文件标记与大纲视图两条完整运行链路</text>
+
+    <g id="legend" transform="translate(860, 24)">
+      <rect x="0" y="0" width="540" height="44" rx="10" fill="#eef2f6"/>
+      <line x1="16" y1="22" x2="46" y2="22" stroke="#2563eb" stroke-width="2.6" marker-end="url(#arrow-flow1)"/>
+      <text x="54" y="26" class="legend-text">数据流 1：文件标记</text>
+
+      <line x1="184" y1="22" x2="214" y2="22" stroke="#059669" stroke-width="2.6" marker-end="url(#arrow-flow2)"/>
+      <text x="222" y="26" class="legend-text">数据流 2：大纲视图</text>
+
+      <line x1="354" y1="22" x2="384" y2="22" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-dep)"/>
+      <text x="392" y="26" class="legend-text">注册与依赖</text>
+
+      <line x1="468" y1="22" x2="494" y2="22" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="3 3" marker-end="url(#arrow-test)"/>
+      <text x="502" y="26" class="legend-text">测试</text>
+    </g>
+  </g>
+
+  <!-- ==================== 上半部分：四层模块（纯色填充、无描边、同模块同色） ==================== -->
+
+  <!-- 模块 1：宿主与入口（靛蓝系） -->
+  <g id="zone-host" transform="translate(40, 96)">
+    <rect x="0" y="0" width="310" height="476" rx="16" fill="#e8eefc"/>
+    <text x="20" y="30" class="zone-title" fill="#1e3a8a">VS Code 宿主与入口</text>
+    <text x="20" y="48" class="zone-sub" fill="#3b5998">启动扩展、承载界面并按需回调</text>
+
+    <g id="node-package-json" transform="translate(18, 66)">
+      <rect x="0" y="0" width="274" height="78" rx="12" fill="#c7d7fe"/>
+      <text x="16" y="26" class="file-name mono" fill="#1e3a8a">package.json</text>
+      <text x="16" y="47" class="file-desc" fill="#1e293b">声明扩展身份、启动完成后激活</text>
+      <text x="16" y="65" class="file-desc" fill="#1e293b">以及扩展入口路径</text>
+    </g>
+
+    <g id="node-extension-ts" transform="translate(18, 164)">
+      <rect x="0" y="0" width="274" height="84" rx="12" fill="#c7d7fe"/>
+      <text x="16" y="26" class="file-name mono" fill="#1e3a8a">src/extension.ts</text>
+      <text x="16" y="48" class="file-desc" fill="#1e293b">向宿主注册文件标记和大纲两项能力</text>
+      <text x="16" y="66" class="file-desc" fill="#1e293b">并交由宿主统一管理生命周期</text>
+    </g>
+
+    <g id="node-vscode-explorer" transform="translate(18, 272)">
+      <rect x="0" y="0" width="274" height="82" rx="12" fill="#c7d7fe"/>
+      <text x="16" y="26" class="file-name" fill="#1e3a8a">资源管理器界面</text>
+      <text x="16" y="48" class="file-desc" fill="#1e293b">展示左侧文件列表，汇总多个扩展</text>
+      <text x="16" y="66" class="file-desc" fill="#1e293b">返回的角标并画在文件名右侧</text>
+    </g>
+
+    <g id="node-vscode-outline" transform="translate(18, 374)">
+      <rect x="0" y="0" width="274" height="82" rx="12" fill="#c7d7fe"/>
+      <text x="16" y="26" class="file-name" fill="#1e3a8a">大纲视图与文本编辑器</text>
+      <text x="16" y="48" class="file-desc" fill="#1e293b">展示元素层级树与顶部面包屑</text>
+      <text x="16" y="66" class="file-desc" fill="#1e293b">负责点击跳转与编辑后自动刷新</text>
+    </g>
+  </g>
+
+  <!-- 模块 2：适配层 src/vscode/（青蓝系） -->
+  <g id="zone-adapter" transform="translate(415, 96)">
+    <rect x="0" y="0" width="340" height="476" rx="16" fill="#e0f2fe"/>
+    <text x="20" y="30" class="zone-title" fill="#0c4a6e">适配层（src/vscode/）</text>
+    <text x="20" y="48" class="zone-sub" fill="#0369a1">连接 VS Code 与核心层，负责数据转换</text>
+
+    <g id="node-decoration-provider" transform="translate(18, 84)">
+      <rect x="0" y="0" width="304" height="164" rx="12" fill="#bae6fd"/>
+      <text x="16" y="28" class="file-name mono" fill="#0c4a6e">SvgFileDecorationProvider.ts</text>
+      <text x="16" y="54" class="file-desc" fill="#0f172a">接收资源管理器传来的文件地址，</text>
+      <text x="16" y="74" class="file-desc" fill="#0f172a">先核对文件名后缀，再查询文件类型</text>
+      <text x="16" y="94" class="file-desc" fill="#0f172a">区分普通文件与文件夹，确认后返回</text>
+      <text x="16" y="114" class="file-desc" fill="#0f172a">角标文字“[]”与悬停提示给宿主。</text>
+      <rect x="16" y="130" width="96" height="22" rx="11" fill="#2563eb"/>
+      <text x="64" y="145" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">承接数据流 1</text>
+    </g>
+
+    <g id="node-symbol-provider" transform="translate(18, 276)">
+      <rect x="0" y="0" width="304" height="176" rx="12" fill="#bae6fd"/>
+      <text x="16" y="28" class="file-name mono" fill="#0c4a6e">SvgDocumentSymbolProvider.ts</text>
+      <text x="16" y="54" class="file-desc" fill="#0f172a">读取当前打开文档的全部文本交给</text>
+      <text x="16" y="74" class="file-desc" fill="#0f172a">核心扫描器，把返回的字符位置换算</text>
+      <text x="16" y="94" class="file-desc" fill="#0f172a">成行号和列号，按层级组装成大纲</text>
+      <text x="16" y="114" class="file-desc" fill="#0f172a">节点列表并配上对应图标交回宿主。</text>
+      <rect x="16" y="138" width="96" height="22" rx="11" fill="#059669"/>
+      <text x="64" y="153" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">承接数据流 2</text>
+    </g>
+  </g>
+
+  <!-- 模块 3：核心层 src/core/（薄荷绿系） -->
+  <g id="zone-core" transform="translate(820, 96)">
+    <rect x="0" y="0" width="340" height="476" rx="16" fill="#dcfce7"/>
+    <text x="20" y="30" class="zone-title" fill="#14532d">核心层（src/core/）</text>
+    <text x="20" y="48" class="zone-sub" fill="#15803d">纯业务规则与解析算法，脱离宿主独立运行</text>
+
+    <g id="node-file-filter" transform="translate(18, 84)">
+      <rect x="0" y="0" width="304" height="106" rx="12" fill="#bbf7d0"/>
+      <text x="16" y="28" class="file-name mono" fill="#14532d">SvgFileFilter.ts</text>
+      <text x="16" y="54" class="file-desc" fill="#0f172a">负责文件过滤规则：识别大小写任意</text>
+      <text x="16" y="74" class="file-desc" fill="#0f172a">组合的 .svg 后缀，并结合文件类型</text>
+      <text x="16" y="94" class="file-desc" fill="#0f172a">判定是否属于普通 SVG 文件。</text>
+    </g>
+
+    <g id="node-outline-parser" transform="translate(18, 212)">
+      <rect x="0" y="0" width="304" height="134" rx="12" fill="#bbf7d0"/>
+      <text x="16" y="28" class="file-name mono" fill="#14532d">SvgOutlineParser.ts</text>
+      <text x="16" y="54" class="file-desc" fill="#0f172a">负责扫描 SVG 文本：按栈结构匹配</text>
+      <text x="16" y="74" class="file-desc" fill="#0f172a">嵌套标签，跳过注释与声明，提取并</text>
+      <text x="16" y="94" class="file-desc" fill="#0f172a">解码元素编号，校验结构合法性并</text>
+      <text x="16" y="114" class="file-desc" fill="#0f172a">产出带字符位置的元素树。</text>
+    </g>
+
+    <g id="node-element-node" transform="translate(18, 368)">
+      <rect x="0" y="0" width="304" height="84" rx="12" fill="#bbf7d0"/>
+      <text x="16" y="26" class="file-name mono" fill="#14532d">SvgElementNode.ts</text>
+      <text x="16" y="48" class="file-desc" fill="#0f172a">定义单个元素的数据结构：保存标签</text>
+      <text x="16" y="66" class="file-desc" fill="#0f172a">名、编号、子元素以及起止字符位置。</text>
+    </g>
+  </g>
+
+  <!-- 模块 4：测试层 test/（淡紫系） -->
+  <g id="zone-tests" transform="translate(1200, 96)">
+    <rect x="0" y="0" width="200" height="476" rx="16" fill="#f3e8ff"/>
+    <text x="18" y="30" class="zone-title" fill="#581c87">测试层（test/）</text>
+    <text x="18" y="48" class="zone-sub" fill="#7e22ce">单元测试与真机集成测试</text>
+
+    <g id="node-unit-test" transform="translate(14, 84)">
+      <rect x="0" y="0" width="172" height="148" rx="12" fill="#e9d5ff"/>
+      <text x="14" y="26" class="file-name mono" fill="#581c87">unit/</text>
+      <text x="14" y="44" class="file-name mono" fill="#581c87">outline.test.ts</text>
+      <text x="14" y="70" class="file-desc" fill="#1e1b4b">直接验证核心层规则，</text>
+      <text x="14" y="90" class="file-desc" fill="#1e1b4b">覆盖嵌套层级、位置</text>
+      <text x="14" y="110" class="file-desc" fill="#1e1b4b">精度、编辑更新以及</text>
+      <text x="14" y="130" class="file-desc" fill="#1e1b4b">各类结构与命名边界。</text>
+    </g>
+
+    <g id="node-run-test" transform="translate(14, 254)">
+      <rect x="0" y="0" width="172" height="84" rx="12" fill="#e9d5ff"/>
+      <text x="14" y="24" class="file-name mono" fill="#581c87">integration/</text>
+      <text x="14" y="42" class="file-name mono" fill="#581c87">runTest.ts</text>
+      <text x="14" y="66" class="file-desc" fill="#1e1b4b">启动隔离的真实 VS Code。</text>
+    </g>
+
+    <g id="node-suite-test" transform="translate(14, 356)">
+      <rect x="0" y="0" width="172" height="96" rx="12" fill="#e9d5ff"/>
+      <text x="14" y="24" class="file-name mono" fill="#581c87">integration/</text>
+      <text x="14" y="42" class="file-name mono" fill="#581c87">suite.ts</text>
+      <text x="14" y="64" class="file-desc" fill="#1e1b4b">在真实环境中端到端</text>
+      <text x="14" y="82" class="file-desc" fill="#1e1b4b">验证标记、大纲与编辑。</text>
+    </g>
+  </g>
+
+  <!-- ==================== 模块间连线 ==================== -->
+  <g id="dependency-edges">
+    <!-- package.json -> extension.ts -->
+    <path d="M 195 240 L 195 258" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrow-dep)"/>
+
+    <!-- extension.ts -> 两个适配层提供者 -->
+    <path d="M 332 288 C 372 288, 376 218, 431 218" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-dep)"/>
+    <text x="382" y="208" text-anchor="middle" class="edge-label" fill="#475569">注册</text>
+
+    <path d="M 332 322 C 370 322, 374 422, 431 422" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-dep)"/>
+    <text x="404" y="412" text-anchor="middle" class="edge-label" fill="#475569">注册</text>
+
+    <!-- 数据流 1：资源管理器 -> 文件标记适配器 -> 文件过滤核心 -->
+    <path d="M 332 406 C 386 406, 384 268, 431 268" fill="none" stroke="#2563eb" stroke-width="2.6" marker-end="url(#arrow-flow1)"/>
+    <text x="392" y="302" text-anchor="middle" class="edge-label" fill="#2563eb">文件地址</text>
+
+    <path d="M 737 232 L 836 232" fill="none" stroke="#2563eb" stroke-width="2.6" marker-end="url(#arrow-flow1)"/>
+    <text x="786" y="222" text-anchor="middle" class="edge-label" fill="#2563eb">调用过滤</text>
+
+    <!-- 数据流 2：大纲视图 -> 大纲适配器 -> 扫描器 & 节点模型 -->
+    <path d="M 332 510 L 431 510" fill="none" stroke="#059669" stroke-width="2.6" marker-end="url(#arrow-flow2)"/>
+    <text x="382" y="500" text-anchor="middle" class="edge-label" fill="#059669">文档文本</text>
+
+    <path d="M 737 424 C 778 424, 784 374, 836 374" fill="none" stroke="#059669" stroke-width="2.6" marker-end="url(#arrow-flow2)"/>
+    <text x="786" y="364" text-anchor="middle" class="edge-label" fill="#059669">扫描文本</text>
+
+    <path d="M 737 510 L 836 510" fill="none" stroke="#059669" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-flow2)"/>
+    <text x="786" y="500" text-anchor="middle" class="edge-label" fill="#059669">引用节点类型</text>
+
+    <!-- Core 内部：扫描器 -> 节点模型 -->
+    <path d="M 990 442 L 990 462" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arrow-flow2)"/>
+
+    <!-- 测试依赖 -->
+    <path d="M 1214 232 L 1144 232" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="3 3" marker-end="url(#arrow-test)"/>
+    <path d="M 1214 290 C 1184 290, 1184 358, 1144 358" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="3 3" marker-end="url(#arrow-test)"/>
+    <path d="M 1300 434 L 1300 450" fill="none" stroke="#7c3aed" stroke-width="1.6" marker-end="url(#arrow-test)"/>
+
+    <!-- 集成测试 -> 文件标记适配器（顶部走廊绕行） -->
+    <path d="M 1386 500 L 1416 500 L 1416 82 L 585 82 L 585 178" fill="none" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-test)"/>
+    <text x="1000" y="76" text-anchor="middle" class="edge-label" fill="#7c3aed">集成测试端到端校验</text>
+  </g>
+
+  <!-- ==================== 下半部分：两条完整数据流画面（纯色填充、无描边） ==================== -->
+  <g id="dataflow-panels" transform="translate(40, 598)">
+
+    <!-- 数据流 1：文件标记 -->
+    <g id="panel-flow1">
+      <rect x="0" y="0" width="1360" height="142" rx="16" fill="#dbeafe"/>
+      <rect x="18" y="14" width="230" height="28" rx="14" fill="#2563eb"/>
+      <text x="133" y="32" text-anchor="middle" class="flow-badge">数据流 1：文件标记 [] 链路</text>
+      <text x="264" y="32" class="subtitle" fill="#1e3a8a">从资源管理器发现文件，到把角标显示在文件名右侧</text>
+
+      <g id="f1-step1" transform="translate(18, 54)">
+        <rect x="0" y="0" width="218" height="72" rx="12" fill="#bfdbfe"/>
+        <text x="14" y="26" class="flow-step" fill="#1e3a8a">1. 资源管理器渲染条目</text>
+        <text x="14" y="48" class="flow-desc" fill="#1e293b">VS Code 把文件地址交给适配器</text>
+      </g>
+
+      <g id="f1-step2" transform="translate(274, 54)">
+        <rect x="0" y="0" width="218" height="72" rx="12" fill="#bfdbfe"/>
+        <text x="14" y="26" class="flow-step" fill="#1e3a8a">2. 先按文件名筛选</text>
+        <text x="14" y="48" class="flow-desc" fill="#1e293b">检查后缀是否为 .svg（不区分大小写）</text>
+      </g>
+
+      <g id="f1-step3" transform="translate(530, 54)">
+        <rect x="0" y="0" width="234" height="72" rx="12" fill="#bfdbfe"/>
+        <text x="14" y="26" class="flow-step" fill="#1e3a8a">3. 查询磁盘文件类型</text>
+        <text x="14" y="48" class="flow-desc" fill="#1e293b">确认目标是普通文件而非文件夹</text>
+      </g>
+
+      <g id="f1-step4" transform="translate(802, 54)">
+        <rect x="0" y="0" width="234" height="72" rx="12" fill="#bfdbfe"/>
+        <text x="14" y="26" class="flow-step" fill="#1e3a8a">4. 生成纯数据标记</text>
+        <text x="14" y="48" class="flow-desc" fill="#1e293b">组装角标“[]”与悬停说明返回宿主</text>
+      </g>
+
+      <g id="f1-step5" transform="translate(1074, 54)">
+        <rect x="0" y="0" width="268" height="72" rx="12" fill="#93c5fd"/>
+        <text x="14" y="26" class="flow-step" fill="#172554">5. 宿主汇总并绘制界面</text>
+        <text x="14" y="48" class="flow-desc" fill="#1e3a8a">在文件名右侧画出 []，可与 Git 标记并存</text>
+      </g>
+
+      <line x1="236" y1="90" x2="270" y2="90" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arrow-flow1)"/>
+      <line x1="492" y1="90" x2="526" y2="90" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arrow-flow1)"/>
+      <line x1="764" y1="90" x2="798" y2="90" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arrow-flow1)"/>
+      <line x1="1036" y1="90" x2="1070" y2="90" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arrow-flow1)"/>
+    </g>
+
+    <!-- 数据流 2：大纲视图 -->
+    <g id="panel-flow2" transform="translate(0, 158)">
+      <rect x="0" y="0" width="1360" height="142" rx="16" fill="#d1fae5"/>
+      <rect x="18" y="14" width="256" height="28" rx="14" fill="#059669"/>
+      <text x="146" y="32" text-anchor="middle" class="flow-badge">数据流 2：大纲视图 Outline 链路</text>
+      <text x="290" y="32" class="subtitle" fill="#065f46">从打开或编辑 SVG 文本，到呈现嵌套大纲与点击定位源码</text>
+
+      <g id="f2-step1" transform="translate(18, 54)">
+        <rect x="0" y="0" width="218" height="72" rx="12" fill="#a7f3d0"/>
+        <text x="14" y="26" class="flow-step" fill="#064e3b">1. 打开或编辑 SVG 文本</text>
+        <text x="14" y="48" class="flow-desc" fill="#0f172a">宿主匹配后缀后把全文交给适配器</text>
+      </g>
+
+      <g id="f2-step2" transform="translate(274, 54)">
+        <rect x="0" y="0" width="218" height="72" rx="12" fill="#a7f3d0"/>
+        <text x="14" y="26" class="flow-step" fill="#064e3b">2. 扫描标签与嵌套关系</text>
+        <text x="14" y="48" class="flow-desc" fill="#0f172a">核心扫描器识别标签、编号与字符位置</text>
+      </g>
+
+      <g id="f2-step3" transform="translate(530, 54)">
+        <rect x="0" y="0" width="234" height="72" rx="12" fill="#a7f3d0"/>
+        <text x="14" y="26" class="flow-step" fill="#064e3b">3. 产出元素树结构</text>
+        <text x="14" y="48" class="flow-desc" fill="#0f172a">形成带起止位置的嵌套节点树</text>
+      </g>
+
+      <g id="f2-step4" transform="translate(802, 54)">
+        <rect x="0" y="0" width="234" height="72" rx="12" fill="#a7f3d0"/>
+        <text x="14" y="26" class="flow-step" fill="#064e3b">4. 换算行列与大纲图标</text>
+        <text x="14" y="48" class="flow-desc" fill="#0f172a">转成行号列号、图标与“标签#编号”</text>
+      </g>
+
+      <g id="f2-step5" transform="translate(1074, 54)">
+        <rect x="0" y="0" width="268" height="72" rx="12" fill="#6ee7b7"/>
+        <text x="14" y="26" class="flow-step" fill="#022c22">5. 宿主渲染大纲与跳转</text>
+        <text x="14" y="48" class="flow-desc" fill="#064e3b">展示大纲树与面包屑，点击直达源码</text>
+      </g>
+
+      <line x1="236" y1="90" x2="270" y2="90" stroke="#059669" stroke-width="2.4" marker-end="url(#arrow-flow2)"/>
+      <line x1="492" y1="90" x2="526" y2="90" stroke="#059669" stroke-width="2.4" marker-end="url(#arrow-flow2)"/>
+      <line x1="764" y1="90" x2="798" y2="90" stroke="#059669" stroke-width="2.4" marker-end="url(#arrow-flow2)"/>
+      <line x1="1036" y1="90" x2="1070" y2="90" stroke="#059669" stroke-width="2.4" marker-end="url(#arrow-flow2)"/>
+    </g>
+  </g>
+</svg>
