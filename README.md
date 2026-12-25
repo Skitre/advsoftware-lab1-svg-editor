@@ -33,6 +33,8 @@ dir
 save demo.svg
 ```
 
+第二部分的[按钮讲解示例](examples/part2/README.md)可用 `npm run demo:part2` 回放，演示如何通过配置加入 `count` 命令、修改复合图形并撤销。
+
 ## 目录
 
 | 路径 | 内容 |

@@ -1,0 +1,9 @@
+{
+  "name": "example-command-count",
+  "private": true,
+  "type": "module",
+  "main": "./CountPlugin.ts",
+  "contributes": {
+    "commands": ["count"]
+  }
+}
